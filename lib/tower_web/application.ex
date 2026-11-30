@@ -5,6 +5,13 @@ defmodule TowerWeb.Application do
 
   @impl true
   def start(_type, _args) do
+    :telemetry.attach(
+      :tower_web_endpoint,
+      [:phoenix, :endpoint, :init],
+      &TowerWeb.handle_endpoint_init/4,
+      nil
+    )
+
     children = pruner_children() ++ burst_protector_children()
 
     Supervisor.start_link(children, strategy: :one_for_one, name: TowerWeb.Supervisor)

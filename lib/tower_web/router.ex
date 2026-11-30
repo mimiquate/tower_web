@@ -7,6 +7,16 @@ defmodule TowerWeb.Router do
       session_name = Keyword.get(opts, :as, :tower_dashboard)
       pipeline_name = :"#{session_name}_validate_issue_ids"
 
+      :application.get_application(self()) |> IO.inspect()
+
+      if Module.defines?(__MODULE__, {:__tower_web_dashboard_path__, 0}) do
+        IO.warn("tower_dashboard mounted more than once, occurrence links use the first mount")
+      else
+        @tower_web_dashboard_path scoped_path
+        @doc false
+        def __tower_web_dashboard_path__, do: @tower_web_dashboard_path
+      end
+
       pipeline pipeline_name do
         plug(TowerWeb.Plugs.ValidateIssueIds)
       end

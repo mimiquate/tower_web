@@ -42,8 +42,7 @@ config :tower, :reporters, [TowerWeb.DB]
 # runtime.exs
 config :tower_web,
   enabled: true,
-  repo: MyApp.Repo,
-  base_url: "https://myapp.com/errors"
+  repo: MyApp.Repo
 ```
 
 ### 2. Add and run the migration
