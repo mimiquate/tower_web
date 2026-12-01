@@ -4,6 +4,12 @@ defmodule TowerWeb.Router do
   defmacro tower_dashboard(path, opts \\ []) do
     quote bind_quoted: [path: path, opts: opts] do
       scoped_path = Phoenix.Router.scoped_path(__MODULE__, path)
+
+      unless Module.defines?(__MODULE__, {:__tower_dashboard_path__, 0}) do
+        @doc false
+        def __tower_dashboard_path__, do: unquote(String.trim_trailing(scoped_path, "/"))
+      end
+
       session_name = Keyword.get(opts, :as, :tower_dashboard)
       pipeline_name = :"#{session_name}_validate_issue_ids"
 

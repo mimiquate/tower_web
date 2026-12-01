@@ -43,8 +43,15 @@ config :tower, :reporters, [TowerWeb.DB]
 config :tower_web,
   enabled: true,
   repo: MyApp.Repo,
-  base_url: "https://myapp.com/errors",
   otp_app: :my_app
+```
+
+`TowerWeb.occurrence_url/1` builds absolute links to occurrences (for example, from other Tower reporters) from your endpoint's `url` configuration plus the path where `tower_dashboard` is mounted in your router. Following Phoenix conventions, `otp_app: :my_app` means `MyAppWeb.Endpoint` and `MyAppWeb.Router`. If your app uses different module names, set them explicitly:
+
+```elixir
+config :tower_web,
+  endpoint: MyAppWeb.Endpoint,
+  router: MyAppWeb.Router
 ```
 
 `otp_app` tells TowerWeb your application's OTP app name, so it can recognize which stacktrace frame belongs to your app when grouping occurrences into issues. It's required - TowerWeb raises if it's missing or not an atom.
