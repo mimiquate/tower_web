@@ -29,8 +29,8 @@ defmodule TowerWeb.MixProject do
   defp deps do
     [
       {:tower, "~> 0.7"},
-      {:ecto_sql, "~> 3.12"},
-      {:postgrex, "~> 0.17"},
+      {:ecto_sql, "~> 3.14.0"},
+      {:postgrex, "~> 0.22.4"},
       {:uuid_v7, "~> 0.6"},
       {:plug, "~> 1.14"},
       {:phoenix_live_view, "~> 1.1"},
