@@ -93,6 +93,21 @@ defmodule TowerWeb.LayoutsTest do
       assert occurrences_li =~ "bg-tower-active"
     end
 
+    test "marks Settings active when the current view is Settings.Index" do
+      html =
+        render_component(&Layouts.sidebar/1, %{
+          socket: socket_for(TowerWeb.Live.Settings.Index),
+          base_path: "/tower",
+          current_filters: []
+        })
+
+      settings_li = li_containing(html, "Settings")
+      dashboard_li = li_containing(html, "Dashboard")
+
+      assert settings_li =~ "bg-tower-active"
+      refute dashboard_li =~ "bg-tower-active"
+    end
+
     test "marks Dashboard active when the current view is Dashboard.Index" do
       html =
         render_component(&Layouts.sidebar/1, %{
