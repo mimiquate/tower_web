@@ -54,6 +54,8 @@ defmodule TowerWeb.DB.Reporter do
     end
   end
 
-  defp request_data(%Plug.Conn{} = conn), do: TowerWeb.DB.RequestData.build(conn)
+  defp request_data(%Plug.Conn{} = conn),
+    do: TowerWeb.DB.RequestData.build(conn, TowerWeb.DB.Settings.filtered_param_keys())
+
   defp request_data(_), do: nil
 end

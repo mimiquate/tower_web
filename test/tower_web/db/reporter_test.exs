@@ -74,6 +74,38 @@ defmodule TowerWeb.DB.ReporterTest do
       assert db_event.request_data["headers"] == %{"user-agent" => "ExampleBrowser/1.0"}
     end
 
+    test "filters request params with the default keys when nothing was saved" do
+      conn =
+        Plug.Test.conn(:post, "/users", %{"email" => "a@b.com", "password" => "hunter2"})
+        |> Plug.Conn.fetch_query_params()
+
+      Reporter.report_event(build_tower_event(:error, "With params", plug_conn: conn))
+
+      [db_event] = TowerWeb.DB.Events.list_events()
+
+      assert db_event.request_data["params"] == %{
+               "email" => "a@b.com",
+               "password" => "[FILTERED]"
+             }
+    end
+
+    test "filters request params with the saved keys" do
+      assert {:ok, ["email"]} = TowerWeb.DB.Settings.update_filtered_param_keys("email")
+
+      conn =
+        Plug.Test.conn(:post, "/users", %{"email" => "a@b.com", "password" => "hunter2"})
+        |> Plug.Conn.fetch_query_params()
+
+      Reporter.report_event(build_tower_event(:error, "With params", plug_conn: conn))
+
+      [db_event] = TowerWeb.DB.Events.list_events()
+
+      assert db_event.request_data["params"] == %{
+               "email" => "[FILTERED]",
+               "password" => "hunter2"
+             }
+    end
+
     test "leaves request_data nil when plug_conn is absent" do
       event = build_tower_event(:error, "No conn")
 

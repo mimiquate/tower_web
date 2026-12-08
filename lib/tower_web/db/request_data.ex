@@ -7,18 +7,13 @@ defmodule TowerWeb.DB.RequestData do
 
   @filtered_placeholder "[FILTERED]"
 
-  @default_filtered_param_keys ~w(
-    password password_confirmation token secret api_key
-    authorization credit_card cvv
-  )
-
-  def build(%Plug.Conn{} = conn) do
+  def build(%Plug.Conn{} = conn, filtered_param_keys) do
     %{
       "url" => url(conn),
       "method" => conn.method,
       "user_ip" => user_ip(conn),
       "headers" => headers(conn),
-      "params" => params(conn)
+      "params" => params(conn, filtered_param_keys)
     }
   end
 
@@ -45,32 +40,34 @@ defmodule TowerWeb.DB.RequestData do
     end
   end
 
-  defp params(%Plug.Conn{params: %Plug.Conn.Unfetched{aspect: :params}}), do: "unfetched"
+  defp params(%Plug.Conn{params: %Plug.Conn.Unfetched{aspect: :params}}, _keys), do: "unfetched"
 
-  defp params(conn) do
+  defp params(conn, filtered_param_keys) do
     conn
     |> Plug.Conn.fetch_query_params()
     |> Map.fetch!(:params)
-    |> filter_params()
+    |> filter_params(filtered_param_keys)
   end
 
-  defp filter_params(%{} = params) do
+  defp filter_params(%{} = params, keys) do
     Map.new(params, fn {key, value} ->
-      if filtered_param_key?(key) do
+      if filtered_param_key?(key, keys) do
         {key, @filtered_placeholder}
       else
-        {key, filter_params(value)}
+        {key, filter_params(value, keys)}
       end
     end)
   end
 
-  defp filter_params(params) when is_list(params), do: Enum.map(params, &filter_params/1)
-  defp filter_params(value), do: value
+  defp filter_params(params, keys) when is_list(params),
+    do: Enum.map(params, &filter_params(&1, keys))
 
-  defp filtered_param_key?(key) when is_binary(key) do
+  defp filter_params(value, _keys), do: value
+
+  defp filtered_param_key?(key, keys) when is_binary(key) do
     downcased_key = String.downcase(key)
-    Enum.any?(@default_filtered_param_keys, &String.contains?(downcased_key, &1))
+    Enum.any?(keys, &String.contains?(downcased_key, &1))
   end
 
-  defp filtered_param_key?(_key), do: false
+  defp filtered_param_key?(_key, _keys), do: false
 end

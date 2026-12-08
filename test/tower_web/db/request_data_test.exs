@@ -3,13 +3,13 @@ defmodule TowerWeb.DB.RequestDataTest do
 
   alias TowerWeb.DB.RequestData
 
-  describe "build/1" do
+  describe "build/2" do
     test "extracts url without query string, method, and user_ip" do
       conn =
         Plug.Test.conn(:get, "http://example.com/users/1?foo=bar")
         |> Map.put(:remote_ip, {127, 0, 0, 1})
 
-      request_data = RequestData.build(conn)
+      request_data = RequestData.build(conn, [])
 
       assert request_data["url"] == "http://example.com:80/users/1"
       assert request_data["method"] == "GET"
@@ -21,7 +21,7 @@ defmodule TowerWeb.DB.RequestDataTest do
         Plug.Test.conn(:get, "/users?foo=bar")
         |> Plug.Conn.fetch_query_params()
 
-      request_data = RequestData.build(conn)
+      request_data = RequestData.build(conn, [])
 
       assert request_data["params"] == %{"foo" => "bar"}
     end
@@ -29,7 +29,7 @@ defmodule TowerWeb.DB.RequestDataTest do
     test "returns \"unfetched\" when params were never fetched" do
       conn = Plug.Test.conn(:get, "/users?foo=bar")
 
-      request_data = RequestData.build(conn)
+      request_data = RequestData.build(conn, [])
 
       assert request_data["params"] == "unfetched"
     end
@@ -41,7 +41,7 @@ defmodule TowerWeb.DB.RequestDataTest do
         |> Plug.Conn.put_req_header("content-type", "application/json")
         |> Plug.Conn.put_req_header("x-request-id", "req-123")
 
-      request_data = RequestData.build(conn)
+      request_data = RequestData.build(conn, [])
 
       assert request_data["headers"] == %{
                "user-agent" => "ExampleBrowser/1.0",
@@ -63,7 +63,7 @@ defmodule TowerWeb.DB.RequestDataTest do
         |> Plug.Conn.put_req_header("user-agent", "ExampleBrowser/1.0")
         |> Plug.Conn.put_req_header("cookie", "session=abc123")
 
-      request_data = RequestData.build(conn)
+      request_data = RequestData.build(conn, ["password", "token"])
 
       assert request_data["params"] == %{
                "email" => "user@example.com",

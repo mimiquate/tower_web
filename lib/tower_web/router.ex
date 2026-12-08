@@ -28,6 +28,7 @@ defmodule TowerWeb.Router do
           live("/issues/:id", TowerWeb.Live.Issues.Show, :show)
           live("/occurrences", TowerWeb.Live.Occurrences.Index, :index)
           live("/occurrences/:id", TowerWeb.Live.Occurrences.Show, :show)
+          live("/settings", TowerWeb.Live.Settings.Index, :index)
         end
       end
     end
