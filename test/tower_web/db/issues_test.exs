@@ -62,8 +62,8 @@ defmodule TowerWeb.DB.IssuesTest do
           similarity_id: 1,
           datetime: ~U[2026-05-08 10:00:00.000000Z],
           level: :error,
-          kind: :message,
-          reason: "Database connection failed"
+          kind: :error,
+          reason: %RuntimeError{message: "Database connection failed"}
         })
 
       {:ok, _} =
@@ -112,7 +112,7 @@ defmodule TowerWeb.DB.IssuesTest do
           datetime: ~U[2026-05-08 12:00:00.000000Z],
           level: :error,
           kind: :error,
-          reason: %RuntimeError{message: "error C"}
+          reason: %ArithmeticError{message: "error C"}
         })
 
       page_1 = Issues.list_issues(limit: 2, offset: 0)
@@ -150,7 +150,7 @@ defmodule TowerWeb.DB.IssuesTest do
           datetime: ~U[2026-05-08 11:00:00.000000Z],
           level: :error,
           kind: :error,
-          reason: %RuntimeError{message: "error C"}
+          reason: %ArithmeticError{message: "error C"}
         })
 
       issues = Issues.list_issues()
@@ -343,7 +343,7 @@ defmodule TowerWeb.DB.IssuesTest do
           datetime: ~U[2026-05-08 11:00:00.000000Z],
           level: :error,
           kind: :error,
-          reason: %RuntimeError{message: "source issue event"}
+          reason: %ArithmeticError{message: "source issue event"}
         })
 
       {:ok, %{event: untouched_event}} =
@@ -512,7 +512,7 @@ defmodule TowerWeb.DB.IssuesTest do
           datetime: ~U[2026-05-08 12:00:00.000000Z],
           level: :error,
           kind: :error,
-          reason: %RuntimeError{message: "first occurrence"}
+          reason: %ArgumentError{message: "first occurrence"}
         })
 
       {:ok, _} =
@@ -556,15 +556,14 @@ defmodule TowerWeb.DB.IssuesTest do
   end
 
   describe "issue_muted?/1" do
-    test "returns false when no issue exists yet for the similarity_id" do
-      refute Issues.issue_muted?(999)
+    test "returns false when no issue exists yet for the event's similarity group" do
+      refute Issues.issue_muted?(tower_event(reason: %RuntimeError{message: "never seen before"}))
     end
 
     test "returns false when the issue exists but isn't muted" do
       {:ok, %{event: event}} =
         Events.create_event_for_issue(%{
           id: UUIDv7.generate(),
-          similarity_id: 1,
           datetime: ~U[2026-05-08 12:00:00.000000Z],
           level: :error,
           kind: :error,
@@ -575,28 +574,50 @@ defmodule TowerWeb.DB.IssuesTest do
       expired_muted_until = DateTime.add(DateTime.utc_now(), -30, :day)
       {:ok, _} = Issues.update_issue(issue, %{muted_until: expired_muted_until})
 
-      refute Issues.issue_muted?(1)
+      incoming_event = tower_event(reason: %RuntimeError{message: "another occurrence"})
+
+      refute Issues.issue_muted?(incoming_event)
     end
 
     test "returns true when the issue's mute hasn't expired yet" do
       {:ok, %{event: event}} =
         Events.create_event_for_issue(%{
           id: UUIDv7.generate(),
-          similarity_id: 1,
           datetime: ~U[2026-05-08 12:00:00.000000Z],
           level: :error,
           kind: :error,
           reason: %RuntimeError{message: "occurrence"}
         })
 
+      incoming_event = tower_event(reason: %RuntimeError{message: "another occurrence"})
+
       # muted_until is still nil at this point, so the issue isn't muted yet.
-      refute Issues.issue_muted?(1)
+      refute Issues.issue_muted?(incoming_event)
 
       issue = Issues.get_issue(event.issue_id)
       active_muted_until = DateTime.add(DateTime.utc_now(), 30, :day)
       {:ok, _} = Issues.update_issue(issue, %{muted_until: active_muted_until})
 
-      assert Issues.issue_muted?(1)
+      assert Issues.issue_muted?(incoming_event)
     end
+  end
+
+  defp tower_event(attrs) do
+    struct!(
+      %Tower.Event{
+        id: UUIDv7.generate(),
+        similarity_id: :rand.uniform(100_000),
+        datetime: DateTime.utc_now(),
+        level: :error,
+        kind: :error,
+        reason: %RuntimeError{message: "event"},
+        stacktrace: nil,
+        metadata: %{},
+        log_event: nil,
+        plug_conn: nil,
+        by: nil
+      },
+      attrs
+    )
   end
 end

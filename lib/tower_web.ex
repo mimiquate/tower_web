@@ -35,13 +35,13 @@ defmodule TowerWeb do
   end
 
   @doc """
-  Returns whether the issue grouping the given `similarity_id` is currently muted.
+  Returns whether the issue grouping the given `event` is currently muted.
 
-  Returns `false` both when no issue exists yet for that `similarity_id`, and when
-  the issue exists but isn't currently muted.
+  Returns `false` both when no issue exists yet for that event's similarity group,
+  and when the issue exists but isn't currently muted.
   """
-  def issue_muted?(similarity_id) do
-    TowerWeb.DB.Issues.issue_muted?(similarity_id)
+  def issue_muted?(event) do
+    TowerWeb.DB.Issues.issue_muted?(event)
   end
 
   @doc """
