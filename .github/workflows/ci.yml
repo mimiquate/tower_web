@@ -49,9 +49,6 @@ jobs:
         with:
           otp-version: ${{ matrix.erlang }}
           elixir-version: ${{ matrix.elixir }}
-      - run: mix hex.repo add mimiquate https://hex-registry.mimiquate.com --fetch-public-key="SHA256:TH5p6I3rBK/tsTscIxNwpvSusumRTmPb4l9LbagLvdk" --auth-key="$HEX_AUTH_KEY"
-        env:
-          HEX_AUTH_KEY: ${{ secrets.HEX_AUTH_KEY }}
       - run: mix deps.get --check-locked
       - run: mix format --check-formatted
         if: ${{ matrix.lint }}

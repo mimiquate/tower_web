@@ -7,7 +7,7 @@ defmodule TowerWeb.CoreComponents do
   alias TowerWeb.Live.Filters
   alias TowerWeb.Live.Level
   alias TowerWeb.Live.Pagination
-  alias TowerWeb.Live.StacktraceFormatter
+  alias TowerWeb.Stacktrace
 
   attr(:class, :string, default: "size-4")
 
@@ -543,6 +543,20 @@ defmodule TowerWeb.CoreComponents do
     """
   end
 
+  attr(:class, :string, default: nil)
+
+  def info_icon(assigns) do
+    ~H"""
+    <svg class={@class} xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+      <path
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        d="M11.25 11.25l.041-.02a.75.75 0 011.063.852l-.708 2.836a.75.75 0 001.063.853l.041-.021M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9-3.75h.008v.008H12V8.25z"
+      />
+    </svg>
+    """
+  end
+
   attr(:show, :boolean, required: true)
   attr(:title, :string, default: "Delete occurrence?")
 
@@ -763,14 +777,13 @@ defmodule TowerWeb.CoreComponents do
   end
 
   attr(:stacktrace, :any, required: true)
-  attr(:host_otp_app, :atom, required: true)
 
   def last_stacktrace_line(assigns) do
     assigns =
       assign(
         assigns,
         :line,
-        StacktraceFormatter.last_stacktrace_line(assigns.stacktrace, assigns.host_otp_app)
+        Stacktrace.pick_and_format_last_stacktrace_frame(assigns.stacktrace)
       )
 
     ~H"""
