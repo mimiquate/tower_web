@@ -390,7 +390,7 @@ defmodule TowerWeb.DB.IssuesTest do
           datetime: ~U[2026-05-08 11:00:00.000000Z],
           level: :error,
           kind: :error,
-          reason: %RuntimeError{message: "source issue event"}
+          reason: %ArithmeticError{message: "source issue event"}
         })
 
       {:ok, _} = Issues.update_issue(Issues.get_issue(source_event.issue_id), %{state: :resolved})
@@ -402,7 +402,7 @@ defmodule TowerWeb.DB.IssuesTest do
           datetime: ~U[2026-05-08 12:00:00.000000Z],
           level: :error,
           kind: :error,
-          reason: %RuntimeError{message: "reopening source issue event"}
+          reason: %ArithmeticError{message: "reopening source issue event"}
         })
 
       assert reopening_event.issue_reopened == true
