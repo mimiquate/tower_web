@@ -33,4 +33,14 @@ defmodule TowerWeb do
       :error -> nil
     end
   end
+
+  @doc """
+  Returns whether the issue grouping the given `event` is currently muted.
+
+  Returns `false` both when no issue exists yet for that event's similarity group,
+  and when the issue exists but isn't currently muted.
+  """
+  def issue_muted?(event) do
+    TowerWeb.DB.Issues.issue_muted?(event)
+  end
 end

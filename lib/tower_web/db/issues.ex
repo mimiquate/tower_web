@@ -4,6 +4,7 @@ defmodule TowerWeb.DB.Issues do
   alias TowerWeb.DB.Event
   alias TowerWeb.DB.Issue
   alias TowerWeb.DB.Repo
+  alias TowerWeb.DB.SimilarityId
 
   @default_limit 20
 
@@ -59,6 +60,24 @@ defmodule TowerWeb.DB.Issues do
     Issue
     |> where(^filter_where(filters))
     |> repo.aggregate(:count)
+  end
+
+  def issue_muted?(event) do
+    repo = Repo.repo()
+    similarity_id = SimilarityId.compute(event.kind, event.reason, event.stacktrace)
+
+    case Event
+         |> where([e], e.similarity_id == ^similarity_id)
+         |> order_by([e], desc: e.datetime)
+         |> select([e], e.issue_id)
+         |> limit(1)
+         |> repo.one() do
+      nil ->
+        false
+
+      issue_id ->
+        Issue.muted?(repo.get(Issue, issue_id))
+    end
   end
 
   def find_or_create_issue(similarity_id) when is_integer(similarity_id) do
